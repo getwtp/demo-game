@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>demo-game — two players, one TCP listener</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark">getwtp</span>
+        <h1>demo-game</h1>
+      </div>
+      <span id="status" class="pill" data-phase="boot">starting</span>
+    </header>
+
+    <main>
+      <section class="board-pane">
+        <canvas id="board" width="960" height="600" aria-label="the board"></canvas>
+        <p id="detail" class="detail">opening the wasm and dialling the game server</p>
+      </section>
+
+      <aside class="facts">
+        <dl>
+          <dt>you</dt>
+          <dd><span id="me">—</span> · seat <span id="seat">—</span></dd>
+          <dt>match</dt>
+          <dd><span id="room">—</span></dd>
+          <dt>other tab</dt>
+          <dd><span id="peer">none</span></dd>
+          <dt>moves</dt>
+          <dd><span id="moves">0</span></dd>
+          <dt>score</dt>
+          <dd><span id="score-a">0</span> — <span id="score-b">0</span></dd>
+          <dt>state hash</dt>
+          <dd><code id="hash">—</code></dd>
+          <dt>input → visible</dt>
+          <dd><span id="latency">no samples yet</span></dd>
+        </dl>
+
+        <div class="dial">
+          <p class="label">the page dialled</p>
+          <p><code id="dial">—</code></p>
+          <p class="label">through the relay at</p>
+          <p><code id="relay">—</code></p>
+        </div>
+
+        <div class="diagnostics">
+          <p class="label">diagnostics</p>
+          <p>WTP stream <code id="stream">—</code> · <span id="frames">0</span> frames</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <p>
+        Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move. Open this URL in a
+        second tab to take the other seat. Nothing here is a WebSocket server: the browser opened a
+        TCP stream to the game server through the relay, and the moves are this app's own bytes.
+      </p>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

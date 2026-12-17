@@ -1,0 +1,20 @@
+{
+  "translator": {
+    "tag": "v1.8.0",
+    "asset": "https://github.com/getwtp/translator/releases/download/v1.8.0/wtp.wasm",
+    "sha256": "5fac2c88f65280ed5004158928df49cc3a07a97a82e7790b73ed0036c0619ff5",
+    "note": "the browser host getwtp/wayfarer loads, pinned by tag and digest; build.mjs fails closed on a different byte"
+  },
+  "browserHost": {
+    "repo": "getwtp/wayfarer",
+    "commit": "758f7ff757c72addd5da22a117b0d2ad8ea6ec85",
+    "files": {
+      "client/wtp.js": "47a74b545db38ea8d500a7c8db2a2135b091a85597f68441e5d13e7971eab9ce",
+      "client/transport.js": "9629b343c56b7b8507d10fdebbdc5e11460e708952741e03ac1ad59809377c44",
+      "test/cdp.mjs": "018ff98dcb8f010b184f12bf45b6ddfa9e19e174c05d8c81fa144fdeac12500a",
+      "client/wt.js": "096c925268b2076832de15e80fc9ea0c9801231aa8678afffdf7f8f2b87169d0",
+      "client/frames.js": "cdfef0dcb1fdecfb1905d477ddf8f2fc5a4161a0d2c8816dece261d452f6673d"
+    },
+    "note": "copied, not built: this demo uses the host as it ships today"
+  }
+}

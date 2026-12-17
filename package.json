@@ -1,0 +1,17 @@
+{
+  "name": "demo-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A two-player WASM game that speaks its own protocol over WTP streams — the browser has a socket, so the game server is a plain TCP listener",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node scripts/dev.mjs",
+    "test": "node test/match.mjs",
+    "test:sim": "cargo test --manifest-path sim/Cargo.toml"
+  }
+}
