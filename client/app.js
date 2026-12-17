@@ -45,6 +45,7 @@ const state = {
   seqs: [],
   sent: 0,
   latencies: [],
+  detail: [],
   frames: 0,
   errors: [],
   peer: null,
@@ -118,7 +119,7 @@ function write(bytes) {
 async function boot() {
   setStatus("boot", "loading the simulation");
   sim = await Sim.load("/sim.wasm");
-  renderer = new Renderer($("board"), sim.width, sim.height);
+  renderer = new Renderer($("board"), sim.width, sim.height, () => paint());
   paint();
   setStatus("boot", `dialling ${config.game} through ${config.relay}`);
   session = new RelaySession(config.relay, "/wtp.wasm");
@@ -179,6 +180,7 @@ function handle(frame) {
       break;
     }
     case proto.Type.MOVED: {
+      const received = proto.now();
       if (frame.seq !== state.seqs.length + 1) {
         state.errors.push(`sequence gap: expected ${state.seqs.length + 1}, got ${frame.seq}`);
       }
@@ -192,7 +194,9 @@ function handle(frame) {
       // `paint()` above has already run the canvas draw and the DOM update, so
       // the state this move produced is on screen: this difference is the whole
       // input-to-visible path, measured in the tab that did not type.
-      state.latencies.push(proto.now() - frame.at);
+      const now = proto.now();
+      state.latencies.push(now - frame.at);
+      state.detail.push({ seq: frame.seq, by: frame.player, end: now - frame.at, received: received - frame.at, paint: now - received });
       paintLatency();
       break;
     }
@@ -251,6 +255,7 @@ globalThis.gameDemo = {
     sent: state.sent,
     seqs: [...state.seqs],
     latencies: [...state.latencies],
+    detail: [...state.detail],
     errors: [...state.errors],
     peer: state.peer,
     frames: state.frames,

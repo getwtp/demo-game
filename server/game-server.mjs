@@ -105,8 +105,13 @@ function onJoin(client, frame) {
   say(`join room=${room.id} seat=${SEATS[seat]} name=${frame.player} seed=${room.seed} log=${room.log.length}`);
   // The whole log, so a fresh tab and a reloaded one take the same path.
   send(client, welcome(seat, room.seed, room.log));
+  // Both directions, and the joiner too: whoever arrives second must not be
+  // the only one who knows the match has two players.
   const other = room.clients[1 - seat];
-  if (other) send(other, peer(0, seat));
+  if (other) {
+    send(client, peer(0, 1 - seat));
+    send(other, peer(0, seat));
+  }
 }
 
 function onMove(client, frame) {

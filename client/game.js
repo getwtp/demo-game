@@ -72,20 +72,26 @@ const COLOURS = {
   A: "#4ad6d0",
   B: "#f2b450",
   coin: "#f7d774",
-  grid: "rgba(255,255,255,0.055)",
+  grid: "rgba(255,255,255,0.09)",
   floor: "#0f1720",
 };
 
 export class Renderer {
-  constructor(canvas, width, height) {
+  constructor(canvas, width, height, onResize) {
     this.canvas = canvas;
+    this.onResize = onResize;
     this.width = width;
     this.height = height;
     canvas.style.aspectRatio = `${width} / ${height}`;
     this.ctx = canvas.getContext("2d");
     this.pulse = [null, null];
     this.resize();
-    globalThis.addEventListener("resize", () => this.resize());
+    // Setting the backing store clears the canvas, so whoever owns the state
+    // draws again: a resize must never leave an empty board behind.
+    globalThis.addEventListener("resize", () => {
+      this.resize();
+      this.onResize?.();
+    });
   }
 
   resize() {
