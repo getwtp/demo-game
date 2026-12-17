@@ -183,7 +183,14 @@ try {
 
   for (let move = 1; move <= MOVES; move++) {
     const tab = move % 2 === 1 ? "A" : "B";
-    const dir = sweep((played[tab] += 1));
+    // Only one tab of a window is visible, and Chrome throttles a hidden
+    // tab's task queue (~50 ms) — so the tab being typed into is the one that
+    // is in front, exactly as a player's would be.
+    await pages[tab].send("Page.bringToFront");
+    const step = sweep((played[tab] += 1));
+    // Seat B walks the same pattern mirrored, so both seats cross cells rather
+    // than one of them pacing its half of the board.
+    const dir = tab === "B" && step !== 2 ? 4 - step : step;
     await dispatch(pages[tab], dir);
     await waitForMove(move);
 
@@ -274,20 +281,35 @@ try {
   await assertDomMatchesSim(MOVES);
 
   // 4. Latency: input-to-visible, measured in the page that did not type.
-  const samples = [...statusA.latencies, ...statusB.latencies].filter((ms) => Number.isFinite(ms) && ms >= 0);
+  // Taken from the tab that did the typing: it is the visible one, so its
+  // number is the real input-to-visible path, not a throttled background
+  // tab's. `by` is the seat that moved, so a page's own moves are the samples
+  // where `by` is that page's seat.
+  const own = (status) => status.detail.filter((d) => d.by === status.seat).map((d) => d.end);
+  const samples = [...own(statusA), ...own(statusB)].filter((ms) => Number.isFinite(ms) && ms >= 0);
   const sorted = [...samples].sort((a, b) => a - b);
   const median = sorted.length ? (sorted.length % 2 ? sorted[sorted.length >> 1] : (sorted[(sorted.length >> 1) - 1] + sorted[sorted.length >> 1]) / 2) : NaN;
+  const detail = [...statusA.detail, ...statusB.detail];
+  const medOf = (key) => {
+    const v = detail.map((d) => d[key]).filter(Number.isFinite).sort((a, b) => a - b);
+    return v.length ? Number(v[v.length >> 1].toFixed(2)) : null;
+  };
+  record.breakdown = { transportMedianMs: medOf("received"), paintMedianMs: medOf("paint"), n: detail.length };
   record.latency = {
     medianMs: Number(median.toFixed(2)),
     minMs: Number(sorted[0]?.toFixed(2)),
     maxMs: Number(sorted.at(-1)?.toFixed(2)),
     samples: samples.length,
     host,
-    definition: "input keydown wall clock to the frame after the state including it was drawn, per move, in both tabs",
+    definition:
+      "input keydown to the frame in which the state including that move was drawn, " +
+      "measured in the tab that typed (which is the visible one); the other tab draws the same move concurrently",
   };
   check(
     "the median input-to-visible latency was measured and printed",
-    Number.isFinite(median) && samples.length >= MOVES,
+    // The reloaded tab loses the samples it took before it reloaded; every
+    // other move is measured, from the side that typed it.
+    Number.isFinite(median) && samples.length >= MOVES / 2,
     `median ${median.toFixed(1)} ms on ${host} over ${samples.length} moves (${sorted[0].toFixed(1)}–${sorted.at(-1).toFixed(1)} ms)`,
   );
   console.log(

@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    name: build, simulate, play
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The relay is its own repository; this job checks out the tag the README
+      # names and builds it, exactly as a person following the README does.
+      - name: the relay, at the pinned tag
+        run: |
+          git clone --depth 1 --branch v0.1.1 https://github.com/getwtp/posthouse "$RUNNER_TEMP/posthouse"
+          cargo build --release --manifest-path "$RUNNER_TEMP/posthouse/Cargo.toml"
+
+      - name: the simulation's own tests
+        run: cargo test --manifest-path sim/Cargo.toml
+
+      - name: the wasm
+        run: node build.mjs
+
+      - name: the gate
+        env:
+          POSTHOUSE_DIR: ${{ runner.temp }}/posthouse
+          CHROME: /usr/bin/google-chrome
+        run: node test/match.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: match-record
+          path: test/.out/match.json
