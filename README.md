@@ -108,15 +108,23 @@ key presses through `Input.dispatchKeyEvent`, and asserts the milestone's senten
 
 | Fact | Number | Where it comes from |
 |---|---|---|
-| The gate | **32/32 checks** | `npm test`, this machine, 2026-12-16, 6 s |
-| Final state hash, both tabs | `cd702f2c1d945141` | the same run, from the wasm and from the DOM |
+| The gate | **32/32 checks** | `npm test`, this machine, 2026-12-16, 5.7 s |
+| Final state hash, both tabs | `894a19873fa60fee` | the same run, from the wasm and from the DOM of both tabs |
 | Moves accepted | **100**, 0 rejected | the server's own `move` lines |
-| Input-to-visible | **median 4.8 ms**, range 0.9–13.5 ms, 75 trials | measured in the tab that typed; host `DESKTOP-OKF8SI2`, loopback only |
-| Rejoin after a mid-match reload | **186 ms** | from `Page.reload` to a live page whose hash equals the other tab's |
+| Input-to-visible | **median 1.9 ms**, range 0.9–14.8 ms, 75 trials | measured in the tab that typed; host `DESKTOP-OKF8SI2`, loopback only |
+| Rejoin after a mid-match reload | **169 ms** | from `Page.reload` to a live page whose hash equals the other tab's |
+
+The seed is drawn per match, so the hash and the scores differ run to run — the equality is between
+the two tabs and the two renderings of one run, never against a stored constant.
 
 The latency figure is small because both tabs, the relay and the game server are on one machine, over
 loopback. It is a floor for the transport, not a promise about the internet: the number that matters
 for a player is the same measurement with a relay somewhere else, and this demo does not have one.
+
+The page prints a median of its own, and it will read higher than the gate's — the page counts every
+move it processed, including the ones it processed while it was the *background* tab, which Chrome
+throttles to roughly 50 ms a task. The gate measures in the tab that typed, which is the one a player
+is looking at.
 
 ## Run it, and what it needs
 
